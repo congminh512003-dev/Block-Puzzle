@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Tetris</title>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #0a0f1a;
+  }
+
+  /* ===== UI LEFT ===== */
+  #ui {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    color: white;
+    font-family: monospace;
+    font-size: 16px;
+    z-index: 10;
+    pointer-events: none; /* 🔥 tránh ảnh hưởng chuột */
+  }
+
+  /* ===== NEXT BLOCK ===== */
+  #next {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 120px;
+    height: 120px;
+    z-index: 10;
+  }
+
+  #next canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- UI -->
+<div id="ui">
+  <div>Score: <span id="score">0</span></div>
+  <div>Layer: <span id="layer">0</span></div>
+</div>
+
+<!-- Next block preview -->
+<div id="next"></div>
+
+<!-- ThreeJS -->
+<script type="module" src="/src/main.js"></script>
+
+</body>
+</html>
