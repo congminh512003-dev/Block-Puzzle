@@ -120,6 +120,12 @@ const grid = Array(SIZE).fill().map(() =>
   )
 )
 
+const lockedMeshes = Array(SIZE).fill().map(() =>
+  Array(HEIGHT).fill().map(() =>
+    Array(SIZE).fill(null)
+  )
+)
+
 // ===== GEOMETRY =====
 const cubeGeo = new THREE.BoxGeometry(1, 1, 1)
 
@@ -489,6 +495,8 @@ function lockBlock() {
 
       gameGroup.add(mesh)
 
+      lockedMeshes[x][y][z] = mesh
+
     }
 
   })
@@ -524,6 +532,22 @@ function clearLayer() {
 
     if (full) {
 
+      // REMOVE CURRENT LAYER
+      for (let x = 0; x < SIZE; x++) {
+
+        for (let z = 0; z < SIZE; z++) {
+
+          gameGroup.remove(
+            lockedMeshes[x][y][z]
+          )
+
+          lockedMeshes[x][y][z] = null
+
+        }
+
+      }
+
+      // MOVE DOWN
       for (let yy = y; yy < HEIGHT - 1; yy++) {
 
         for (let x = 0; x < SIZE; x++) {
@@ -533,16 +557,41 @@ function clearLayer() {
             grid[x][yy][z] =
               grid[x][yy + 1][z]
 
+            lockedMeshes[x][yy][z] =
+              lockedMeshes[x][yy + 1][z]
+
+            if (lockedMeshes[x][yy][z]) {
+
+              lockedMeshes[x][yy][z]
+                .position.y -= 1
+
+            }
+
           }
 
         }
 
       }
 
+      // CLEAR TOP
+      for (let x = 0; x < SIZE; x++) {
+
+        for (let z = 0; z < SIZE; z++) {
+
+          grid[x][HEIGHT - 1][z] = 0
+
+          lockedMeshes[x][HEIGHT - 1][z] = null
+
+        }
+
+      }
+
       score += 100
+
       layer++
 
       scoreEl.innerText = score
+
       layerEl.innerText = layer
 
       y--
@@ -655,7 +704,7 @@ function animate() {
   dropTimer += delta
 
   // DROP
-  if (dropTimer > 1.5) {
+  if (dropTimer > 1.2) {
 
     block.pos.y--
 
