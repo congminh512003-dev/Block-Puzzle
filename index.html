@@ -19,8 +19,42 @@
     color: white;
     font-family: monospace;
     font-size: 16px;
+    line-height: 1.7;
     z-index: 10;
-    pointer-events: none; /* 🔥 tránh ảnh hưởng chuột */
+    pointer-events: none;
+
+    background: rgba(0,0,0,0.35);
+    padding: 14px 18px;
+    border-radius: 10px;
+
+    backdrop-filter: blur(4px);
+
+    box-shadow:
+      0 0 10px rgba(0,0,0,0.4),
+      0 0 20px rgba(0,255,255,0.08);
+  }
+
+  #title {
+    font-size: 20px;
+    color: #7fe7ff;
+    margin-bottom: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  #controls {
+    margin-top: 12px;
+    color: #d7d7d7;
+    font-size: 14px;
+  }
+
+  #controls div {
+    margin-top: 3px;
+  }
+
+  .key {
+    color: #7fe7ff;
+    font-weight: bold;
   }
 
   /* ===== NEXT BLOCK ===== */
@@ -31,6 +65,23 @@
     width: 120px;
     height: 120px;
     z-index: 10;
+
+    background: rgba(0,0,0,0.35);
+    border-radius: 10px;
+    padding: 10px;
+
+    backdrop-filter: blur(4px);
+
+    box-shadow:
+      0 0 10px rgba(0,0,0,0.4),
+      0 0 20px rgba(0,255,255,0.08);
+  }
+
+  #nextTitle {
+    color: white;
+    font-family: monospace;
+    margin-bottom: 8px;
+    text-align: center;
   }
 
   #next canvas {
@@ -45,12 +96,55 @@
 
 <!-- UI -->
 <div id="ui">
-  <div>Score: <span id="score">0</span></div>
-  <div>Layer: <span id="layer">0</span></div>
+
+  <div id="title">3D TETRIS</div>
+
+  <div>
+    Score:
+    <span id="score">0</span>
+  </div>
+
+  <div>
+    Layer:
+    <span id="layer">0</span>
+  </div>
+
+  <!-- CONTROLS -->
+  <div id="controls">
+
+    <div>
+      <span class="key">Q</span>
+      → Rotate Right
+    </div>
+
+    <div>
+      <span class="key">E</span>
+      → Rotate Left
+    </div>
+
+    <div>
+      <span class="key">W A S D</span>
+      → Move Block
+    </div>
+
+    <div>
+      <span class="key">Z</span>
+      → Rotate Block
+    </div>
+
+    <div>
+      <span class="key">SPACE</span>
+      → Hard Drop
+    </div>
+
+  </div>
+
 </div>
 
-<!-- Next block preview -->
-<div id="next"></div>
+<!-- NEXT BLOCK -->
+<div id="next">
+  <div id="nextTitle">NEXT</div>
+</div>
 
 <!-- ThreeJS -->
 <script type="module" src="/src/main.js"></script>

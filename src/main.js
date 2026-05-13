@@ -8,33 +8,59 @@ const HALF = SIZE / 2
 // ===== UI =====
 const scoreEl = document.getElementById('score')
 const layerEl = document.getElementById('layer')
+const nextContainer = document.getElementById('next')
 
 // ===== SCENE =====
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0x0a0f1a)
 
-const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000)
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+)
+
 camera.position.set(7, 8, 10)
 camera.lookAt(0, 3, 0)
 
-const renderer = new THREE.WebGLRenderer({ antialias: true })
-renderer.setSize(innerWidth, innerHeight)
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+})
+
+renderer.setSize(window.innerWidth, window.innerHeight)
+
 document.body.appendChild(renderer.domElement)
 
+// ===== RESIZE =====
 window.addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight
+
+  camera.aspect = window.innerWidth / window.innerHeight
+
   camera.updateProjectionMatrix()
-  renderer.setSize(innerWidth, innerHeight)
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  )
+
 })
 
 // ===== LIGHT =====
 scene.add(new THREE.AmbientLight(0xffffff, 0.8))
-const light = new THREE.DirectionalLight(0xffffff, 1)
+
+const light = new THREE.DirectionalLight(
+  0xffffff,
+  1
+)
+
 light.position.set(10, 10, 10)
+
 scene.add(light)
 
 // ===== GROUP =====
 const gameGroup = new THREE.Group()
+
 scene.add(gameGroup)
 
 // ===== FLOOR =====
@@ -42,11 +68,20 @@ const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(SIZE + 2, SIZE + 2),
   new THREE.MeshStandardMaterial({ color: 0x5a3e2b })
 )
+
 floor.rotation.x = -Math.PI / 2
+
 gameGroup.add(floor)
 
 // ===== GRID =====
-gameGroup.add(new THREE.GridHelper(SIZE, SIZE))
+const gridHelper = new THREE.GridHelper(
+  SIZE,
+  SIZE,
+  0xffffff,
+  0xffffff
+)
+
+gameGroup.add(gridHelper)
 
 // ===== VERTICAL LINES =====
 const lineMat = new THREE.LineBasicMaterial({
@@ -56,13 +91,26 @@ const lineMat = new THREE.LineBasicMaterial({
 })
 
 for (let x = -HALF; x <= HALF; x++) {
+
   for (let z = -HALF; z <= HALF; z++) {
-    const geo = new THREE.BufferGeometry().setFromPoints([
+
+    const points = [
       new THREE.Vector3(x, 0, z),
       new THREE.Vector3(x, HEIGHT, z)
-    ])
-    gameGroup.add(new THREE.Line(geo, lineMat))
+    ]
+
+    const geo = new THREE.BufferGeometry()
+      .setFromPoints(points)
+
+    const line = new THREE.Line(
+      geo,
+      lineMat
+    )
+
+    gameGroup.add(line)
+
   }
+
 }
 
 // ===== DATA =====
@@ -72,175 +120,423 @@ const grid = Array(SIZE).fill().map(() =>
   )
 )
 
-const geo = new THREE.BoxGeometry(1, 1, 1)
+// ===== GEOMETRY =====
+const cubeGeo = new THREE.BoxGeometry(1, 1, 1)
 
 function addEdge(mesh) {
-  mesh.add(new THREE.LineSegments(
-    new THREE.EdgesGeometry(geo),
-    new THREE.LineBasicMaterial({ color: 0x000000 })
-  ))
+
+  mesh.add(
+
+    new THREE.LineSegments(
+
+      new THREE.EdgesGeometry(cubeGeo),
+
+      new THREE.LineBasicMaterial({
+        color: 0x000000
+      })
+
+    )
+
+  )
+
 }
 
 // ===== SHAPES =====
 const SHAPES = [
-  [{x:0,y:0,z:0},{x:1,y:0,z:0},{x:2,y:0,z:0},{x:3,y:0,z:0}],
-  [{x:0,y:0,z:0},{x:0,y:1,z:0},{x:0,y:2,z:0},{x:1,y:0,z:0}],
-  [{x:0,y:0,z:0},{x:1,y:0,z:0},{x:0,y:1,z:0},{x:1,y:1,z:0}],
-  [{x:0,y:0,z:0},{x:1,y:0,z:0},{x:2,y:0,z:0},{x:1,y:1,z:0}]
+
+  [
+    {x:0,y:0,z:0},
+    {x:1,y:0,z:0},
+    {x:2,y:0,z:0},
+    {x:3,y:0,z:0}
+  ],
+
+  [
+    {x:0,y:0,z:0},
+    {x:0,y:1,z:0},
+    {x:0,y:2,z:0},
+    {x:1,y:0,z:0}
+  ],
+
+  [
+    {x:0,y:0,z:0},
+    {x:1,y:0,z:0},
+    {x:0,y:1,z:0},
+    {x:1,y:1,z:0}
+  ],
+
+  [
+    {x:0,y:0,z:0},
+    {x:1,y:0,z:0},
+    {x:2,y:0,z:0},
+    {x:1,y:1,z:0}
+  ]
+
 ]
+
+// ===== NEXT =====
+let nextShape = SHAPES[
+  Math.floor(Math.random() * SHAPES.length)
+]
+
+let previewMeshes = []
+
+// ===== NEXT SCENE =====
+const nextScene = new THREE.Scene()
+
+const nextCamera = new THREE.PerspectiveCamera(
+  50,
+  1,
+  0.1,
+  100
+)
+
+nextCamera.position.set(4, 4, 4)
+
+nextCamera.lookAt(0, 0, 0)
+
+const nextRenderer = new THREE.WebGLRenderer({
+  alpha: true,
+  antialias: true
+})
+
+nextRenderer.setSize(120, 120)
+
+nextContainer.appendChild(
+  nextRenderer.domElement
+)
+
+nextScene.add(
+  new THREE.AmbientLight(0xffffff, 1)
+)
+
+const nextLight = new THREE.DirectionalLight(
+  0xffffff,
+  1
+)
+
+nextLight.position.set(5, 5, 5)
+
+nextScene.add(nextLight)
+
+// ===== NEXT PREVIEW =====
+function updateNextPreview() {
+
+  previewMeshes.forEach(m => {
+
+    nextScene.remove(m)
+
+  })
+
+  previewMeshes = []
+
+  nextShape.forEach(c => {
+
+    const mesh = new THREE.Mesh(
+
+      cubeGeo,
+
+      new THREE.MeshStandardMaterial({
+        color: 0x00ffff
+      })
+
+    )
+
+    addEdge(mesh)
+
+    mesh.position.set(
+      c.x - 1,
+      c.y - 1,
+      c.z
+    )
+
+    nextScene.add(mesh)
+
+    previewMeshes.push(mesh)
+
+  })
+
+}
 
 // ===== BLOCK =====
 class Block {
+
   constructor() {
-    this.shape = SHAPES[Math.floor(Math.random() * SHAPES.length)]
-    this.cubes = this.shape.map(p => ({ ...p }))
+
+    this.shape = nextShape
+
+    nextShape = SHAPES[
+      Math.floor(Math.random() * SHAPES.length)
+    ]
+
+    updateNextPreview()
+
+    this.cubes = this.shape.map(c => ({...c}))
+
     this.meshes = []
-    this.pos = { x: 1, y: HEIGHT - 1, z: 1 }
+
+    this.pos = {
+      x: 1,
+      y: HEIGHT - 1,
+      z: 1
+    }
 
     const color = Math.random() * 0xffffff
 
     this.cubes.forEach(() => {
-      const m = new THREE.Mesh(
-        geo,
-        new THREE.MeshStandardMaterial({ color })
+
+      const mesh = new THREE.Mesh(
+
+        cubeGeo,
+
+        new THREE.MeshStandardMaterial({
+          color
+        })
+
       )
-      addEdge(m)
-      gameGroup.add(m)
-      this.meshes.push(m)
+
+      addEdge(mesh)
+
+      gameGroup.add(mesh)
+
+      this.meshes.push(mesh)
+
     })
+
   }
 
   update() {
-    this.meshes.forEach((m, i) => {
+
+    this.meshes.forEach((mesh, i) => {
+
       const c = this.cubes[i]
-      m.position.set(
+
+      mesh.position.set(
+
         this.pos.x + c.x - HALF + 0.5,
+
         this.pos.y + c.y + 0.5,
+
         this.pos.z + c.z - HALF + 0.5
+
       )
+
     })
+
   }
 
   destroy() {
-    this.meshes.forEach(m => gameGroup.remove(m))
+
+    this.meshes.forEach(m => {
+
+      gameGroup.remove(m)
+
+    })
+
   }
 
   rotateY() {
+
     this.cubes.forEach(c => {
+
       const x = c.x
       const z = c.z
+
       c.x = -z
       c.z = x
+
     })
+
   }
+
 }
 
 // ===== GAME =====
 let block = new Block()
-let ghost = []
+
+let ghostMeshes = []
+
 let score = 0
 let layer = 0
 
+// ===== COLLISION =====
 function collision(b) {
+
   return b.cubes.some(c => {
+
     const x = b.pos.x + c.x
     const y = b.pos.y + c.y
     const z = b.pos.z + c.z
 
     if (y < 0) return true
-    if (x < 0 || x >= SIZE || z < 0 || z >= SIZE) return true
+
+    if (
+      x < 0 ||
+      x >= SIZE ||
+      z < 0 ||
+      z >= SIZE
+    ) return true
+
     return grid[x]?.[y]?.[z] === 1
+
   })
+
 }
 
 // ===== GHOST =====
 function updateGhost() {
-  ghost.forEach(g => gameGroup.remove(g))
-  ghost = []
 
-  let y = block.pos.y
+  ghostMeshes.forEach(g => {
+
+    gameGroup.remove(g)
+
+  })
+
+  ghostMeshes = []
+
+  let ghostY = block.pos.y
 
   while (true) {
-    y--
-    const test = { ...block, pos: { ...block.pos, y } }
-    if (collision(test)) {
-      y++
-      break
+
+    ghostY--
+
+    const test = {
+      ...block,
+      pos: {
+        ...block.pos,
+        y: ghostY
+      }
     }
+
+    if (collision(test)) {
+
+      ghostY++
+
+      break
+
+    }
+
   }
 
   block.cubes.forEach(c => {
-    const m = new THREE.Mesh(
-      geo,
+
+    const mesh = new THREE.Mesh(
+
+      cubeGeo,
+
       new THREE.MeshStandardMaterial({
+
         color: 0xffffff,
         transparent: true,
         opacity: 0.2
+
       })
+
     )
 
-    m.position.set(
+    mesh.position.set(
+
       block.pos.x + c.x - HALF + 0.5,
-      y + c.y + 0.5,
+
+      ghostY + c.y + 0.5,
+
       block.pos.z + c.z - HALF + 0.5
+
     )
 
-    gameGroup.add(m)
-    ghost.push(m)
+    gameGroup.add(mesh)
+
+    ghostMeshes.push(mesh)
+
   })
+
 }
 
 // ===== LOCK =====
-function lock() {
+function lockBlock() {
+
   block.cubes.forEach(c => {
+
     const x = block.pos.x + c.x
     const y = block.pos.y + c.y
     const z = block.pos.z + c.z
 
     if (y >= 0) {
+
       grid[x][y][z] = 1
 
-      const m = new THREE.Mesh(
-        geo,
-        new THREE.MeshStandardMaterial({ color: 0xff8844 })
+      const mesh = new THREE.Mesh(
+
+        cubeGeo,
+
+        new THREE.MeshStandardMaterial({
+          color: 0xff8844
+        })
+
       )
 
-      addEdge(m)
+      addEdge(mesh)
 
-      m.position.set(
+      mesh.position.set(
+
         x - HALF + 0.5,
+
         y + 0.5,
+
         z - HALF + 0.5
+
       )
 
-      gameGroup.add(m)
+      gameGroup.add(mesh)
+
     }
+
   })
 
   clearLayer()
 
   block.destroy()
+
   block = new Block()
+
 }
 
 // ===== CLEAR =====
 function clearLayer() {
+
   for (let y = 0; y < HEIGHT; y++) {
+
     let full = true
 
     for (let x = 0; x < SIZE; x++) {
+
       for (let z = 0; z < SIZE; z++) {
-        if (grid[x][y][z] === 0) full = false
+
+        if (grid[x][y][z] === 0) {
+
+          full = false
+
+        }
+
       }
+
     }
 
     if (full) {
+
       for (let yy = y; yy < HEIGHT - 1; yy++) {
+
         for (let x = 0; x < SIZE; x++) {
+
           for (let z = 0; z < SIZE; z++) {
-            grid[x][yy][z] = grid[x][yy + 1][z]
+
+            grid[x][yy][z] =
+              grid[x][yy + 1][z]
+
           }
+
         }
+
       }
 
       score += 100
@@ -250,69 +546,149 @@ function clearLayer() {
       layerEl.innerText = layer
 
       y--
+
     }
+
   }
+
 }
 
-// ===== CONTROL =====
+// ===== CONTROLS =====
 window.addEventListener('keydown', e => {
+
   let moved = false
 
-  if (e.key === 'a') { block.pos.x--; moved = true }
-  if (e.key === 'd') { block.pos.x++; moved = true }
-  if (e.key === 'w') { block.pos.z--; moved = true }
-  if (e.key === 's') { block.pos.z++; moved = true }
+  if (e.key === 'a') {
 
+    block.pos.x--
+    moved = true
+
+  }
+
+  if (e.key === 'd') {
+
+    block.pos.x++
+    moved = true
+
+  }
+
+  if (e.key === 'w') {
+
+    block.pos.z--
+    moved = true
+
+  }
+
+  if (e.key === 's') {
+
+    block.pos.z++
+    moved = true
+
+  }
+
+  // ROTATE BLOCK
   if (e.key === 'z') {
+
     block.rotateY()
+
     if (collision(block)) {
-      block.rotateY(); block.rotateY(); block.rotateY()
+
+      block.rotateY()
+      block.rotateY()
+      block.rotateY()
+
     }
+
   }
 
+  // HARD DROP
   if (e.key === ' ') {
-    while (!collision(block)) block.pos.y--
+
+    while (!collision(block)) {
+
+      block.pos.y--
+
+    }
+
     block.pos.y++
-    lock()
+
+    lockBlock()
+
   }
 
+  // MOVE COLLISION
   if (moved && collision(block)) {
+
     if (e.key === 'a') block.pos.x++
     if (e.key === 'd') block.pos.x--
     if (e.key === 'w') block.pos.z++
     if (e.key === 's') block.pos.z--
+
   }
 
-  if (e.key === 'q') gameGroup.rotation.y += 0.2
-  if (e.key === 'e') gameGroup.rotation.y -= 0.2
+  // ROTATE WORLD
+  if (e.key === 'q') {
+
+    gameGroup.rotation.y += 0.2
+
+  }
+
+  if (e.key === 'e') {
+
+    gameGroup.rotation.y -= 0.2
+
+  }
+
 })
 
 // ===== LOOP =====
 const clock = new THREE.Clock()
-let drop = 0
+
+let dropTimer = 0
 
 function animate() {
+
   requestAnimationFrame(animate)
 
-  drop += clock.getDelta()
+  const delta = clock.getDelta()
 
-  if (drop > 0.8) {
+  dropTimer += delta
+
+  // DROP
+  if (dropTimer > 1.5) {
+
     block.pos.y--
 
     if (collision(block)) {
+
       block.pos.y++
-      lock()
+
+      lockBlock()
+
     }
 
-    drop = 0
+    dropTimer = 0
+
   }
 
-  gameGroup.rotation.y += 0.0005 // auto rotate
+  // AUTO ROTATE
+  gameGroup.rotation.y += 0.0005
 
+  // UPDATE
   block.update()
+
   updateGhost()
 
+  // RENDER
   renderer.render(scene, camera)
+
+  nextScene.rotation.y += 0.01
+
+  nextRenderer.render(
+    nextScene,
+    nextCamera
+  )
+
 }
 
 animate()
