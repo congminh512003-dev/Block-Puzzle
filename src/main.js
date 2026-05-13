@@ -115,7 +115,7 @@ class Block {
       const c = this.cubes[i]
       m.position.set(
         this.pos.x + c.x - HALF + 0.5,
-        this.pos.y + c.y,
+        this.pos.y + c.y + 0.5,
         this.pos.z + c.z - HALF + 0.5
       )
     })
@@ -181,7 +181,7 @@ function updateGhost() {
 
     m.position.set(
       block.pos.x + c.x - HALF + 0.5,
-      y + c.y,
+      y + c.y + 0.5,
       block.pos.z + c.z - HALF + 0.5
     )
 
@@ -209,7 +209,7 @@ function lock() {
 
       m.position.set(
         x - HALF + 0.5,
-        y,
+        y + 0.5,
         z - HALF + 0.5
       )
 
